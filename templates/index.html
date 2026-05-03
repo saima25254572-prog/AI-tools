@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TubeForge AI - YouTube Content Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF0000',
+                        secondary: '#282828',
+                        accent: '#3EA6FF'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700 sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                </svg>
+                <h1 class="text-2xl font-bold">TubeForge AI</h1>
+            </div>
+            <button id="toggle-history" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg transition-colors flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>History</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8 flex gap-6">
+        <!-- Main Content Area -->
+        <main class="flex-1 max-w-5xl">
+            <!-- Input Section -->
+            <section class="bg-gray-800 rounded-xl p-6 mb-6 shadow-lg">
+                <h2 class="text-xl font-semibold mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    Generate Content
+                </h2>
+                
+                <form id="generate-form" class="space-y-4">
+                    <!-- Topic Input -->
+                    <div>
+                        <label for="topic" class="block text-sm font-medium text-gray-300 mb-2">Video Topic *</label>
+                        <input 
+                            type="text" 
+                            id="topic" 
+                            name="topic" 
+                            required
+                            placeholder="e.g., How to Start a Podcast in 2024"
+                            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Tone Dropdown -->
+                        <div>
+                            <label for="tone" class="block text-sm font-medium text-gray-300 mb-2">Tone</label>
+                            <select 
+                                id="tone" 
+                                name="tone"
+                                class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                            >
+                                <option value="engaging">Engaging</option>
+                                <option value="educational">Educational</option>
+                                <option value="entertaining">Entertaining</option>
+                                <option value="professional">Professional</option>
+                                <option value="casual">Casual</option>
+                                <option value="humorous">Humorous</option>
+                                <option value="inspirational">Inspirational</option>
+                            </select>
+                        </div>
+
+                        <!-- Length Slider -->
+                        <div>
+                            <label for="length_minutes" class="block text-sm font-medium text-gray-300 mb-2">
+                                Target Length: <span id="length-value">10</span> minutes
+                            </label>
+                            <input 
+                                type="range" 
+                                id="length_minutes" 
+                                name="length_minutes"
+                                min="3" 
+                                max="30" 
+                                value="10"
+                                step="1"
+                                class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary"
+                            >
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>3 min</span>
+                                <span>30 min</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Type Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Content Type</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input 
+                                    type="radio" 
+                                    name="content_type" 
+                                    value="both" 
+                                    checked
+                                    class="w-4 h-4 text-primary bg-gray-700 border-gray-600 focus:ring-primary"
+                                >
+                                <span>Both Long & Short</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input 
+                                    type="radio" 
+                                    name="content_type" 
+                                    value="long" 
+                                    class="w-4 h-4 text-primary bg-gray-700 border-gray-600 focus:ring-primary"
+                                >
+                                <span>Long Form Only</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input 
+                                    type="radio" 
+                                    name="content_type" 
+                                    value="short" 
+                                    class="w-4 h-4 text-primary bg-gray-700 border-gray-600 focus:ring-primary"
+                                >
+                                <span>Short Only</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        id="generate-btn"
+                        class="w-full bg-primary hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center space-x-2"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span>Generate Content</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Loading State -->
+            <section id="loading-section" class="hidden bg-gray-800 rounded-xl p-8 mb-6 text-center">
+                <div class="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+                <p class="text-lg font-medium">Generating your content...</p>
+                <p class="text-gray-400 mt-2">This may take up to 30 seconds</p>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="hidden space-y-6">
+                <!-- Long Form Script -->
+                <div id="long-form-container" class="bg-gray-800 rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            Long-Form Script
+                        </h3>
+                        <div class="flex space-x-2">
+                            <button onclick="copyToClipboard('long-script-content')" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition-colors flex items-center space-x-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="long-form-content" class="space-y-4">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Short Script -->
+                <div id="short-form-container" class="hidden bg-gray-800 rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            YouTube Short Script
+                        </h3>
+                        <div class="flex space-x-2">
+                            <button onclick="copyToClipboard('short-script-content')" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition-colors flex items-center space-x-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="short-form-content" class="space-y-4">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Shot List -->
+                <div id="shot-list-container" class="hidden bg-gray-800 rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            Shot List
+                        </h3>
+                        <div class="flex space-x-2">
+                            <button onclick="copyToClipboard('shot-list-content')" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition-colors flex items-center space-x-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="shot-list-content" class="space-y-3">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Export Buttons -->
+                <div id="export-section" class="bg-gray-800 rounded-xl p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4">Export Options</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="exportProject('txt')" class="bg-accent hover:bg-blue-600 text-white px-6 py-2.5 rounded-lg transition-colors flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Export as TXT</span>
+                        </button>
+                        <button onclick="exportProject('json')" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg transition-colors flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <span>Export as JSON</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- History Sidebar -->
+        <aside id="history-sidebar" class="hidden w-80 bg-gray-800 rounded-xl p-6 shadow-lg h-fit sticky top-20">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold">Recent Projects</h3>
+                <button onclick="loadHistory()" class="text-accent hover:text-blue-400 text-sm">
+                    <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="history-list" class="space-y-2 max-h-[600px] overflow-y-auto">
+                <p class="text-gray-400 text-sm text-center py-4">Loading history...</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 mt-12 py-6">
+        <div class="container mx-auto px-4 text-center text-gray-400 text-sm">
+            <p>TubeForge AI - Powered by OpenAI GPT-4o-mini</p>
+            <p class="mt-1">Generate optimized YouTube scripts, titles, descriptions, and more</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
